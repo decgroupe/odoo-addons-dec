@@ -1,1 +1,0 @@
-Show sale line origin.
