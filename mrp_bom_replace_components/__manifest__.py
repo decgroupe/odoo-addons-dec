@@ -5,10 +5,7 @@
     "author": "DEC",
     "website": "https://decgroupe.com",
     "depends": [
-        "mrp",
-        "mrp_bom_prices",
-        "mrp_bom_supplier",
-        "mrp_buy_consu",
+        "mrp_bom_track_components",
         "queue_job",
         "web_base_view",
     ],
