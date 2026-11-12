@@ -44,3 +44,17 @@ class PurchaseOrderLine(models.Model):
         if "bom_line_id" in values:
             res["bom_line_id"] = values["bom_line_id"].id
         return res
+
+    def _get_product_purchase_description(self, product_lang):
+        self.ensure_one()
+        name = super()._get_product_purchase_description(product_lang)
+        # override name to use reference version if exists
+        if product_lang.reference_id:
+            code = (
+                product_lang.reference_id.searchvalue
+                + "V"
+                + str(product_lang.reference_id.current_version)
+            )
+            # replace code with reference code in name
+            name = name.replace(product_lang.default_code, code)
+        return name
