@@ -30,7 +30,7 @@ pre-commit:
       - .cache/pip
       - .cache/pre-commit
       - .cache/ruff
-  image: docker-registry.decgroupe.com/erp/oca/oca-ci/py3.10-ocb18.0-dec:latest
+  image: docker-registry.decgroupe.com/erp/oca/oca-ci/py3.12-ocb18.0-dec:latest
   script:
     - pip install pre-commit
     - pre-commit run --all-files --show-diff-on-failure
@@ -47,7 +47,7 @@ odoo_tests_module:
     paths:
       - .cache/pip
   timeout: 2h
-  image: docker-registry.decgroupe.com/erp/oca/oca-ci/py3.10-ocb18.0-dec:latest
+  image: docker-registry.decgroupe.com/erp/oca/oca-ci/py3.12-ocb18.0-dec:latest
   script:
     # Disable "DeprecationWarning: Jupyter is migrating its paths to use standard platformdirs"
     - JUPYTER_PLATFORM_DIRS=1
@@ -96,7 +96,7 @@ odoo_tests_all:
     paths:
       - .cache/pip
   timeout: 2h
-  image: docker-registry.decgroupe.com/erp/oca/oca-ci/py3.10-ocb18.0-dec:latest
+  image: docker-registry.decgroupe.com/erp/oca/oca-ci/py3.12-ocb18.0-dec:latest
   script:
     # Disable "DeprecationWarning: Jupyter is migrating its paths to use standard platformdirs"
     - JUPYTER_PLATFORM_DIRS=1
