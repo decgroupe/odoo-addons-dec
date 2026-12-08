@@ -41,6 +41,7 @@ class TestHrExpenseEasyCommon(TransactionCase):
                 "type": "service",
                 "can_be_expensed": True,
                 "standard_price": 50.0,
+                "supplier_taxes_id": [Command.set([cls.tax_incl.id])],
             }
         )
         # create an employee
