@@ -1,85 +1,11 @@
 # Copyright (C) DEC SARL, Inc - All Rights Reserved.
 # Written by Yann Papouin <ypa at decgroupe.com>, Mar 2026
 
-from odoo import Command, fields
-from odoo.tests.common import TransactionCase
+from .common import TestMrpProductionRequestProjectCommon
 
 
-class TestMrpProductionRequestProject(TransactionCase):
+class TestMrpProductionRequestProject(TestMrpProductionRequestProjectCommon):
     """Test that the project is propagated from sale order to MO via the wizard."""
-
-    def setUp(self, *args, **kwargs):
-        """Set up product, BoM, sale order and project fixtures."""
-        super().setUp(*args, **kwargs)
-        self.request_model = self.env["mrp.production.request"]
-        self.production_model = self.env["mrp.production"]
-        self.wiz_model = self.env["mrp.production.request.create.mo"]
-        route_manufacture = self.env.ref("mrp.route_warehouse0_manufacture")
-        product_component = self.env["product.product"].create(
-            {
-                "name": "Project Test Component",
-            }
-        )
-        self.product = self.env["product.product"].create(
-            {
-                "name": "Project Test Product",
-                "mrp_production_request": True,
-                "route_ids": [Command.set(route_manufacture.ids)],
-            }
-        )
-        self.bom = self.env["mrp.bom"].create(
-            {
-                "product_id": self.product.id,
-                "product_tmpl_id": self.product.product_tmpl_id.id,
-                "product_uom_id": self.product.uom_id.id,
-                "product_qty": 1.0,
-                "type": "normal",
-                "bom_line_ids": [
-                    Command.create(
-                        {"product_id": product_component.id, "product_qty": 1.0}
-                    ),
-                ],
-            }
-        )
-        self.project = self.env["project.project"].create(
-            {
-                "name": "Project Test",
-            }
-        )
-        self.sale_order = self.env["sale.order"].create(
-            {
-                "partner_id": self.env.ref("base.res_partner_1").id,
-                "project_id": self.project.id,
-            }
-        )
-
-    def _create_approved_request(self, qty=1.0, sale_order=None):
-        """Create and approve a manufacturing request optionally linked to a SO."""
-        vals = {
-            "product_id": self.product.id,
-            "bom_id": self.bom.id,
-            "product_uom_id": self.product.uom_id.id,
-            "product_qty": qty,
-            "date_start": fields.Datetime.now(),
-            "date_finished": fields.Datetime.now(),
-        }
-        if sale_order:
-            vals["sale_order_id"] = sale_order.id
-        request = self.request_model.create(vals)
-        request.button_to_approve()
-        request.button_approved()
-        return request
-
-    def _create_mo_using_wizard(self, request, qty):
-        """Use the wizard to create the manufacturing order."""
-        ctx = {
-            "active_ids": request.ids,
-            "active_model": "mrp.production.request",
-        }
-        wizard = self.wiz_model.with_context(**ctx).create({})
-        wizard.mo_qty = qty
-        action = wizard.create_mo()
-        return action
 
     def test_01_project_propagated_from_sale_order(self):
         """Test that project_id is copied from sale order to MO."""
@@ -113,6 +39,7 @@ class TestMrpProductionRequestProject(TransactionCase):
                 "partner_id": self.env.ref("base.res_partner_1").id,
             }
         )
+        self.assertFalse(sale_order_no_project.project_id)
         request = self._create_approved_request(
             qty=1.0, sale_order=sale_order_no_project
         )
