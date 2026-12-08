@@ -4,6 +4,7 @@
 from lxml import etree
 
 from odoo.exceptions import UserError
+from odoo.tests import new_test_user
 
 from .common import TestProjectTaskSubtaskCommon
 
@@ -216,7 +217,7 @@ class TestProjectTaskSubtask(TestProjectTaskSubtaskCommon):
 
     def test_19_form_view_fields(self):
         """Check that subtask_ids and default_user are in the task form view arch."""
-        view_info = self.env["project.task"].get_view(view_type="form")
+        view_info = self.task.with_user(self.user_assignee).get_view(view_type="form")
         arch = etree.fromstring(view_info["arch"].encode())
         field_names = [el.get("name") for el in arch.iter("field")]
         self.assertIn("subtask_ids", field_names)
@@ -276,3 +277,10 @@ class TestProjectTaskSubtask(TestProjectTaskSubtaskCommon):
                 f"No child task with state '{expected_task_state}' for subtask "
                 f"state '{subtask_state}'",
             )
+
+    def test_23_form_view_hides_checklist_without_project_access(self):
+        """Hide checklist fields from internal users without checklist access."""
+        user = new_test_user(self.env, login="test_task_reader_subtask")
+        view_info = self.task.with_user(user).get_view(view_type="form")
+        arch = etree.fromstring(view_info["arch"].encode())
+        self.assertFalse(arch.xpath("//field[@name='subtask_ids']"))

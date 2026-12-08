@@ -7,7 +7,7 @@
         <field name="priority" eval="100" />
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="before">
-                <group name="checklist">
+                <group name="checklist" groups="project.group_project_user">
                     <field name="default_user" invisible='True' />
                     <field
                         name="subtask_ids"
